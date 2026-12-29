@@ -7,7 +7,7 @@ COPY rootfs /
 
 # Setup base
 RUN apk add --no-cache \
-    coreutils=9.11-r0 \
+    coreutils=9.11-r3 \
     wget=1.25.0-r3
 
 # Build arguments
