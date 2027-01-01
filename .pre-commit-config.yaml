@@ -47,7 +47,7 @@ repos:
   - repo: local
     hooks:
       # The normal hooks for these two do not recognise Bashio scripts, so these
-      # look for shell scripts by their shebang.
+      # look for shell scripts by their shebang, or a name that ends with .sh.
       - id: shfmt
         name: shfmt
         language: python
@@ -55,7 +55,7 @@ repos:
         types: [text]
         entry: |
           bash -c '
-            scripts=$(awk "FNR == 1 && /^#!.*(bashio|sh)( |$)/ { print FILENAME } { nextfile }" "$@")
+            scripts=$(awk "FNR == 1 && (/^#!.*(bashio|sh)( |$)/ || FILENAME ~ /[.]sh$/) { print FILENAME } { nextfile }" "$@")
             [ -z "${scripts}" ] || shfmt --language-dialect bash --indent 4 --case-indent \
               --binary-next-line --space-redirects --write ${scripts}
           ' --
@@ -66,7 +66,7 @@ repos:
         types: [text]
         entry: |
           bash -c '
-            scripts=$(awk "FNR == 1 && /^#!.*(bashio|sh)( |$)/ { print FILENAME } { nextfile }" "$@")
+            scripts=$(awk "FNR == 1 && (/^#!.*(bashio|sh)( |$)/ || FILENAME ~ /[.]sh$/) { print FILENAME } { nextfile }" "$@")
             [ -z "${scripts}" ] || shellcheck --shell=bash ${scripts}
           ' --
 
