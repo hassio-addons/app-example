@@ -22,14 +22,15 @@ get_quote_online() {
 
     bashio::log.trace "${FUNCNAME[0]}"
 
-    number=$(( ( RANDOM % 999 )  + 1 ))
+    number=$(((RANDOM % 999) + 1))
     html=$(wget -q -O - "https://www.quotationspage.com/quote/${number}.html")
 
     # The page might not contain a quote at all, in which case grep exits
     # non-zero. Bashio runs with errexit (and inherit_errexit), so swallow
     # that here and let the caller deal with an empty quote instead.
-    quote=$(grep -e "<dt>" -e "</dd>" <<< "${html}" \
-        | awk -F'[<>]' '{
+    quote=$(
+        grep -e "<dt>" -e "</dd>" <<< "${html}" \
+            | awk -F'[<>]' '{
             if($2 ~ /dt/)
                 { print $3 }
             else if($4 ~ /b/)
@@ -66,7 +67,7 @@ get_quote_offline() {
     quotes+=("All our dreams can come true, if we have the courage to pursue them.\\n -Walt Disney")
     quotes+=("Success consists of going from failure to failure without loss of enthusiasm.\\n -Winston Churchill")
 
-    number=$(( RANDOM % ${#quotes[@]} ))
+    number=$((RANDOM % ${#quotes[@]}))
     echo "${quotes[$number]}"
 }
 
