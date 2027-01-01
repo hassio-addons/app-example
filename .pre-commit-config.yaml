@@ -46,8 +46,19 @@ repos:
 
   - repo: local
     hooks:
-      # The normal Shellcheck hook does not recognise Bashio scripts, so this one
-      # looks for shell scripts by their shebang.
+      # The normal hooks for these two do not recognise Bashio scripts, so these
+      # look for shell scripts by their shebang.
+      - id: shfmt
+        name: shfmt
+        language: python
+        additional_dependencies: [shfmt-py==4.3.0]
+        types: [text]
+        entry: |
+          bash -c '
+            scripts=$(awk "FNR == 1 && /^#!.*(bashio|sh)( |$)/ { print FILENAME } { nextfile }" "$@")
+            [ -z "${scripts}" ] || shfmt --language-dialect bash --indent 4 --case-indent \
+              --binary-next-line --space-redirects --write ${scripts}
+          ' --
       - id: shellcheck
         name: shellcheck
         language: python
